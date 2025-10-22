@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PunLink Stats - The Numbers Don't Lie</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 PunLink Stats</h1>
+            <p class="tagline">Because we're totally legitimate professionals</p>
+            <p><a href="/" class="back-link">← Back to Home</a></p>
+        </header>
+
+        <main>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h2>{{ stats.total_urls }}</h2>
+                    <p>Total URLs Created</p>
+                </div>
+                <div class="stat-card">
+                    <h2>{{ stats.total_clicks }}</h2>
+                    <p>Total Clicks</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🏆 Most Clicked URLs</h2>
+                {% if stats.top_urls %}
+                <table class="stats-table">
+                    <thead>
+                        <tr>
+                            <th>Slug</th>
+                            <th>Original URL</th>
+                            <th>Type</th>
+                            <th>Clicks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for url in stats.top_urls %}
+                        <tr>
+                            <td><code>{{ url.slug }}</code></td>
+                            <td class="url-cell">{{ url.original_url }}</td>
+                            <td><span class="badge">{{ url.type }}</span></td>
+                            <td><strong>{{ url.clicks }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="empty-state">No URLs yet! Go make some puns! 🎉</p>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <h2>🆕 Recently Created URLs</h2>
+                {% if stats.recent_urls %}
+                <table class="stats-table">
+                    <thead>
+                        <tr>
+                            <th>Slug</th>
+                            <th>Original URL</th>
+                            <th>Type</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for url in stats.recent_urls %}
+                        <tr>
+                            <td><code>{{ url.slug }}</code></td>
+                            <td class="url-cell">{{ url.original_url }}</td>
+                            <td><span class="badge">{{ url.type }}</span></td>
+                            <td>{{ url.created_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="empty-state">No URLs yet! Time to get creative! ✨</p>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <h2>📈 URL Types</h2>
+                <div class="type-stats">
+                    {% for type, count in stats.type_counts.items() %}
+                    <div class="type-stat">
+                        <span class="badge">{{ type }}</span>
+                        <strong>{{ count }}</strong>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Stats refresh on page load</p>
+            <p>Made with questionable humor and Python 🐍</p>
+        </footer>
+    </div>
+</body>
+</html>

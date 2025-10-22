@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Pun Not Found</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>404 🔍</h1>
+            <p class="tagline">Pun Not Found</p>
+        </header>
+
+        <main>
+            <div class="card error-card">
+                <h2>Oops! This pun doesn't exist... yet!</h2>
+                <p>The URL slug <code>{{ slug }}</code> hasn't been created.</p>
+                <p class="error-message">
+                    Maybe it's time to make it? Or maybe we just need better puns.
+                    Probably both. Definitely both.
+                </p>
+                <a href="/" class="btn btn-pun">← Go Make Some Puns</a>
+            </div>
+
+            <div class="pun-suggestions">
+                <h3>404 Puns (because why not):</h3>
+                <ul>
+                    <li>"404: Pun not found, but our disappointment is immeasurable"</li>
+                    <li>"This URL is like my motivation on Monday morning"</li>
+                    <li>"Even our error pages have commitment issues"</li>
+                    <li>"Lost like socks in a dryer"</li>
+                </ul>
+            </div>
+        </main>
+
+        <footer>
+            <p>Made with questionable humor and Python 🐍</p>
+        </footer>
+    </div>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PunLink - The URL Shortener That Takes Itself Way Too Seriously (Or Not)</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔗 PunLink</h1>
+            <p class="tagline">The only URL shortener with dad joke energy</p>
+        </header>
+
+        <main>
+            <div class="card">
+                <div class="input-section">
+                    <input type="url" id="urlInput" placeholder="https://example.com" />
+                </div>
+
+                <div class="button-grid">
+                    <button class="btn btn-pun" onclick="shortenURL()">
+                        ✨ Make it Punny
+                    </button>
+                    <button class="btn btn-long" onclick="lengthenURL()">
+                        📏 Make it Looooong
+                    </button>
+                    <button class="btn btn-super-long" onclick="superLengthenURL()">
+                        🚀 Make it RIDICULOUS
+                    </button>
+                    <button class="btn btn-surprise" onclick="surpriseMe()">
+                        🎲 Surprise Me!
+                    </button>
+                </div>
+
+                <div class="category-section">
+                    <label>Pun Category (optional):</label>
+                    <div class="category-buttons">
+                        <button class="category-btn" data-category="">Random</button>
+                        <button class="category-btn" data-category="food">🌮 Food</button>
+                        <button class="category-btn" data-category="tech">💻 Tech</button>
+                        <button class="category-btn" data-category="dad">👨 Dad Jokes</button>
+                        <button class="category-btn" data-category="general">✌️ General</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="result" class="result hidden">
+                <div class="result-header">
+                    <h2>Your URL is ready! 🎉</h2>
+                </div>
+                <div class="result-content">
+                    <div class="url-display">
+                        <code id="resultURL"></code>
+                        <button class="copy-btn" onclick="copyToClipboard()">📋 Copy</button>
+                    </div>
+                    <div class="result-meta">
+                        <p><strong>Type:</strong> <span id="resultType"></span></p>
+                        <p><strong>Original:</strong> <span id="originalURL"></span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="examples">
+                <h3>Example Punny URLs:</h3>
+                <ul>
+                    <li><code>link.ly/taco-bout-it</code></li>
+                    <li><code>link.ly/url-be-sorry</code></li>
+                    <li><code>link.ly/thats-what-sheet-said</code> (for spreadsheets)</li>
+                    <li><code>link.ly/brew-tiful</code> (for coffee sites)</li>
+                </ul>
+
+                <h3>Example Long URLs:</h3>
+                <ul>
+                    <li><code>link.ly/absolutely-extraordinarily-magnificent-website</code></li>
+                    <li><code>link.ly/please/click/here/thank/you/very/much/super-mega-ultra-important-link</code></li>
+                </ul>
+            </div>
+        </main>
+
+        <footer>
+            <p><a href="/stats">📊 View Stats</a></p>
+            <p>Made with questionable humor and Python 🐍</p>
+        </footer>
+    </div>
+
+    <script>
+        let selectedCategory = '';
+
+        // Category selection
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                selectedCategory = this.dataset.category;
+            });
+        });
+
+        function getURL() {
+            const url = document.getElementById('urlInput').value.trim();
+            if (!url) {
+                alert('Please enter a URL!');
+                return null;
+            }
+            return url;
+        }
+
+        function displayResult(data) {
+            const resultDiv = document.getElementById('result');
+            const resultURL = document.getElementById('resultURL');
+            const resultType = document.getElementById('resultType');
+            const originalURL = document.getElementById('originalURL');
+
+            const displayURL = data.short_url || data.long_url || data.url;
+            resultURL.textContent = displayURL;
+            resultType.textContent = data.type;
+            originalURL.textContent = data.original_url;
+
+            resultDiv.classList.remove('hidden');
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function shortenURL() {
+            const url = getURL();
+            if (!url) return;
+
+            try {
+                const response = await fetch('/shorten', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url, category: selectedCategory })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    displayResult(data);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Failed to shorten URL: ' + error);
+            }
+        }
+
+        async function lengthenURL() {
+            const url = getURL();
+            if (!url) return;
+
+            try {
+                const response = await fetch('/lengthen', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url, super_long: false })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    displayResult(data);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Failed to lengthen URL: ' + error);
+            }
+        }
+
+        async function superLengthenURL() {
+            const url = getURL();
+            if (!url) return;
+
+            try {
+                const response = await fetch('/lengthen', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url, super_long: true })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    displayResult(data);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Failed to lengthen URL: ' + error);
+            }
+        }
+
+        async function surpriseMe() {
+            const url = getURL();
+            if (!url) return;
+
+            try {
+                const response = await fetch('/surprise', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    displayResult(data);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Failed to create URL: ' + error);
+            }
+        }
+
+        function copyToClipboard() {
+            const resultURL = document.getElementById('resultURL').textContent;
+            navigator.clipboard.writeText(resultURL).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                const originalText = btn.textContent;
+                btn.textContent = '✅ Copied!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
